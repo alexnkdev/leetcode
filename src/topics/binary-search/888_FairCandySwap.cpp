@@ -12,7 +12,7 @@ class Solution {
       sort(bob.begin(), bob.end());
       for (int x : alice) {
         if (bs(bob, x + delta)) {
-          return {x, x + delta};
+          return {(int) x, (int) (x + delta)};
         }
       }
       return {};
