@@ -4,23 +4,23 @@ class Solution {
     class Trie {
       
       public:
-        void add(string num) {
+        void add(int num) {
           Node* current = &root;
-          for (char bit : num) {
-            auto& child = current->children[bit - '0'];
+          for (int b = 30; b >= 0; b--) {
+            int bit = (num >> b) & 1;
+            auto& child = current->children[bit];
             if (!child) {
               child = make_unique<Node>();
             }
             current = child.get();
           }
-          current->isEnd = true;
         }
 
-        int maxXor(string num) {
-          Node* current = &root;
+        int maxXor(int num) const {
+          const Node* current = &root;
           int ret = 0;
-          for (char bit : num) {
-            int val = bit - '0';
+          for (int b = 30; b >= 0; b--) {
+            int val = (num >> b) & 1;
             int other = 1 - val;
             int xorValue = 0;
             if (current->children[other]) {
@@ -38,7 +38,6 @@ class Solution {
 
         struct Node {
           array<unique_ptr<Node>, 2> children;
-          bool isEnd = false;
         };
         Node root;
 
@@ -48,12 +47,12 @@ class Solution {
     int maximumXorPair(vector<int>& nums) {
         Trie trie;
         for (int num : nums) {
-          trie.add(bitset<32>(num).to_string());
+          trie.add(num);
         }
 
         int ret = 0;
         for (int num : nums) {
-          int maxXor = trie.maxXor(bitset<32>(num).to_string());
+          int maxXor = trie.maxXor(num);
           ret = max(ret, maxXor);
         }
         return ret;
