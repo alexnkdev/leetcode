@@ -1,4 +1,3 @@
-
 class Solution {
 
     class Trie {
@@ -11,7 +10,7 @@ class Solution {
     Node root;
 
     public:
-    void add(string word) {
+    void add(const string& word) {
         Node* current = &root;
         current->words++;
         for (char ch : word) {
@@ -25,16 +24,24 @@ class Solution {
         }
     }
 
-    int wordCount(string prefix) {
-        Node* current = &root;
-        for (char ch : prefix) {
-            int idx = ch - 'a';
-            current = current->children[idx].get();
-            if (!current) {
-                return 0;
+    string sharedPrefix(int total) const {
+        const Node* current = &root;
+        string res;
+        while (true) {
+            const Node* next = nullptr;
+            for (int i = 0; i < 26; i++) {
+                if (current->children[i] &&
+                current->children[i]->words == total) {
+                    next = current->children[i].get();
+                    res += (char)('a' + i);
+                    break;
+                }
             }
+            if (!next) {
+                return res;
+            }
+            current = next;
         }
-        return current->words;
     }
 
 };
@@ -42,20 +49,10 @@ class Solution {
 public:
     string longestSharedPrefix(vector<string>& words) {
         Trie trie;
-        for (string word : words) {
+        for (const string& word : words) {
             trie.add(word);
         }
-
-        string prefix;
-        for (char c : words[0]) {
-            int wordCount = trie.wordCount(prefix + c );
-            if (wordCount < words.size()) {
-                break;
-            }
-            prefix += c;
-        }
-
-        return prefix;
+        return trie.sharedPrefix(words.size());
     }
 };
 
